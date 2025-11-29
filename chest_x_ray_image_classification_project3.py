@@ -45,15 +45,6 @@ tf.random.set_seed(123)
 
 """# Load & Split Data
 
-https://www.kaggle.com/datasets/tolgadincer/labeled-chest-xray-images
-"""
-
-# import kagglehub
-
-# # Download latest version
-# path = kagglehub.dataset_download("tolgadincer/labeled-chest-xray-images")
-
-# print("Path to dataset files:", path)
 
 #  Mount Google Drive
 
@@ -76,9 +67,9 @@ else:
 
 import glob
 from sklearn.utils import resample
-# -----------------------------------------------
+
 # 2. LOAD TRAIN IMAGE FILES
-# -----------------------------------------------
+
 
 train_normal_dir = os.path.join(dataset_path, "train", "NORMAL")
 train_pneumonia_dir = os.path.join(dataset_path, "train", "PNEUMONIA")
@@ -93,9 +84,8 @@ train_df = pd.DataFrame({
 
 print(f"Train images loaded: {len(train_df)} (Normal: {len(normal_files)}, Pneumonia: {len(pneumonia_files)})")
 
-# -----------------------------------------------
 # 3. SPLIT TRAIN INTO TRAIN + VALIDATION
-# -----------------------------------------------
+
 
 train_df, valid_df = train_test_split(
     train_df,
@@ -107,9 +97,8 @@ train_df, valid_df = train_test_split(
 print(f"Train split: {len(train_df)} | Validation split: {len(valid_df)}")
 
 
-# -----------------------------------------------
 # 4. OVERSAMPLE NORMAL CLASS USING AUGMENTATION
-# -----------------------------------------------
+
 
 normal_count = len(train_df[train_df.label == 0])
 pneumonia_count = len(train_df[train_df.label == 1])
@@ -163,9 +152,9 @@ if len(normal_df) > 0:
 augmented_imgs = np.array(augmented_imgs)
 augmented_labels = np.array(augmented_labels)
 
-# -----------------------------------------------
+
 # 5. LOAD ORIGINAL TRAIN IMAGES (RESCALED)
-# -----------------------------------------------
+
 
 orig_gen = ImageDataGenerator(rescale=1/255).flow_from_dataframe(
     train_df,
@@ -179,9 +168,7 @@ orig_gen = ImageDataGenerator(rescale=1/255).flow_from_dataframe(
 
 orig_imgs, orig_labels = next(orig_gen)
 
-# -----------------------------------------------
 # 6. COMBINE ORIGINAL + AUGMENTED IMAGES
-# -----------------------------------------------
 
 if len(augmented_imgs) > 0:
     X_train = np.concatenate([orig_imgs, augmented_imgs])
@@ -192,9 +179,8 @@ else:
 
 train_gen = ImageDataGenerator().flow(X_train, y_train, batch_size=32, shuffle=True)
 
-# -----------------------------------------------
 # 7. BALANCE VALIDATION SET (NO AUGMENTATION)
-# -----------------------------------------------
+
 
 valid_min = valid_df.label.value_counts().min()
 
@@ -214,9 +200,7 @@ valid_gen = ImageDataGenerator(rescale=1/255).flow_from_dataframe(
     class_mode="binary"
 )
 
-# -----------------------------------------------
 # 8. BALANCE TEST SET
-# -----------------------------------------------
 
 test_normal = glob.glob(os.path.join(dataset_path, "test", "NORMAL", "*.jpeg"))
 test_pneumonia = glob.glob(os.path.join(dataset_path, "test", "PNEUMONIA", "*.jpeg"))
@@ -245,9 +229,7 @@ test_gen = ImageDataGenerator(rescale=1/255).flow_from_dataframe(
     shuffle=False
 )
 
-# -----------------------------------------------
 # 9. DISPLAY FINAL CLASS COUNTS
-# -----------------------------------------------
 
 print("\nTraining set distribution:")
 print(pd.Series(y_train.astype(int)).value_counts())
@@ -391,7 +373,6 @@ def get_callbacks(model_name):
                                                     mode='min',
                                                     save_best_only=True)
     callbacks.append(checkpoint)
-    #--------------------------------------------------------
     anne = ReduceLROnPlateau(monitor='val_loss',
                              factor=0.5,
                              patience=5,
@@ -400,7 +381,6 @@ def get_callbacks(model_name):
                              min_delta=0.00001,
                              mode='auto')
     callbacks.append(anne)
-    #--------------------------------------------------------
     earlystop = tf.keras.callbacks.EarlyStopping(monitor='val_loss',
                                                  patience=10)
     callbacks.append(earlystop)
@@ -432,13 +412,13 @@ model = tf.keras.Sequential([
   tf.keras.layers.Dense(2, activation='sigmoid')   # Last layer
 ])
 
-#----------------------------------------------------
+
 # Model Complie
 model.compile(optimizer='adam',
               loss='sparse_categorical_crossentropy',
               metrics=['accuracy'])
 
-#----------------------------------------------------
+
 epochs = 5
 callbacks = get_callbacks('Xception')
 history = model.fit(
@@ -476,7 +456,7 @@ These callbacks work together to optimize the training process by saving the bes
 #                                                     mode='min',
 #                                                     save_best_only=True)
 #     callbacks.append(checkpoint)
-#     #--------------------------------------------------------
+#    
 #     anne = tf.keras.callbacks.ReduceLROnPlateau(monitor='val_loss',
 #                              factor=0.5,
 #                              patience=5,
@@ -485,7 +465,7 @@ These callbacks work together to optimize the training process by saving the bes
 #                              min_delta=0.00001,
 #                              mode='auto')
 #     callbacks.append(anne)
-#     #--------------------------------------------------------
+#    
 #     earlystop = tf.keras.callbacks.EarlyStopping(monitor='val_loss',
 #                                                  patience=10)
 #     callbacks.append(earlystop)
@@ -509,13 +489,11 @@ These callbacks work together to optimize the training process by saving the bes
 #   tf.keras.layers.Dense(2, activation='sigmoid')   # Last layer
 # ])
 
-# #----------------------------------------------------
 # # Model Compile
 # model.compile(optimizer='adam',
 #               loss='sparse_categorical_crossentropy',
 #               metrics=['accuracy'])
 
-# #----------------------------------------------------
 # epochs = 5
 # callbacks = get_callbacks('Xception')
 
